@@ -1,0 +1,9 @@
+# proof-of-green: `uzak` / sunucu_projeyi_esitle ile sunucuya GÖNDERİLMEYECEKLER (uzak.ps1 varsayılanlarına ek).
+# '/' ile başlayan desen köke sabitlenir; desenler büyük/küçük harf duyarlıdır.
+# Yerel ortam dosyaları (.env.example gönderilir):
+.env
+.env.[!e]*
+# Yerel araç önbellekleri ve çalışma çıktıları:
+/.trail/cache
+/.superpowers
+/.improve
