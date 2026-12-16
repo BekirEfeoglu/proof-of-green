@@ -418,6 +418,12 @@ function newItemPath(args) {
 function commandWrites(words, stdin) {
   const argv = words.slice();
   while (argv.length && !argv[0].dynamic && /^[A-Za-z_]\w*=/.test(argv[0].text)) argv.shift();
+  // The rtk hook rewrites `git checkout -- a.js` as `rtk git checkout -- a.js`.
+  if (argv.length && argv[0].text === 'rtk') {
+    argv.shift();
+    while (argv.length && argv[0].text.startsWith('-')) argv.shift();
+    if (argv.length && ['bypass', 'test', 'err', 'summary'].includes(argv[0].text)) argv.shift();
+  }
   if (!argv.length || argv[0].dynamic) return [];
   const dotnet = DOTNET_WRITE.exec(argv[0].text);
   if (dotnet) {

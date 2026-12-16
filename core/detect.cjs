@@ -23,7 +23,7 @@ const TEST_TASK = String.raw`test(?:[:_-][\w:-]+)?`;
 const NO_TESTS_RUN = [
   /(?:^|\s)-DskipTests(?:=true)?(?=\s|$)/,
   /(?:^|\s)-Dmaven\.test\.skip(?:=true)?(?=\s|$)/,
-  /^(?:gradle|\.[\\/]gradlew)\b.*\s(?:--dry-run|-m|-x\s+\S*[Tt]est\S*)(?=\s|$)/,
+  /^(?:gradle|(?:\.[\\/])?gradlew)\b.*\s(?:--dry-run|-m|-x\s+\S*[Tt]est\S*)(?=\s|$)/,
   /^tox\b.*\s(?:--notest|-l|-a|--listenvs(?:-all)?|--help|-h|--version)(?=\s|$)/,
   /^nox\b.*\s(?:--list|-l|--help|-h|--version)(?=\s|$)/,
   /^(?:tox|nox)\b.*\s(?:-e|-s|--sessions?)(?:\s+|=)(?!py|tests?\b)/,
@@ -49,7 +49,7 @@ const BUILTIN_TEST_PATTERNS = [
   /^node\s+--test(?:\s|$)/,
   // Flags and `clean` may come first, and a task path such as `:app:test` or a variant task such as
   // `testDebugUnitTest`; `test-compile` and `testClasses` only compile.
-  new RegExp(String.raw`^(?:mvn|gradle|\.[\\/](?:mvnw|gradlew))${JVM_OPTIONS}\s+(?:\S*:)?(?:test(?:\w*Test)?|verify|check)(?=\s|$)`),
+  new RegExp(String.raw`^(?:mvn|gradle|(?:\.[\\/])?(?:mvnw|gradlew))${JVM_OPTIONS}\s+(?:\S*:)?(?:test(?:\w*Test)?|verify|check)(?=\s|$)`),
   /^make\s+(?:test|check)\b/,
   /^(?:bundle\s+exec\s+)?(?:rspec|phpunit)\b/,
   /^(?:\.[\\/])?vendor[\\/]bin[\\/](?:phpunit|pest)\b/,
@@ -81,6 +81,9 @@ const stripEnv = (s) => s.replace(/^(?:[A-Za-z_]\w*=\S*\s+)+/, '');
 // Python project runners wrap the real command: `uv run pytest` is checked as `pytest`.
 const stripRunner = (s) => s.replace(
   /^(?:(?:uv|poetry|pipenv|hatch|pdm|pixi)\s+run|conda\s+run(?:\s+(?:-n|--name|-p|--prefix)\s+\S+)*)\s+/, '');
+// The rtk output filter passes on the wrapped command's exit code: `rtk pytest`, `rtk -v test npm test`.
+// Its hook also writes `uv run rtk pytest`, so it is stripped on both sides of a runner.
+const stripRtk = (s) => s.replace(/^rtk(?:\s+-\S+)*\s+(?:(?:bypass|test|err|summary)\s+)?/, '');
 
 // Separators: &&, ||, ;, newline, | and a lone & (not part of 2>&1 or &>).
 const SEPARATOR = /(&&|\|\||\r?\n|;|\||(?<![<>&])&(?![>&]))/;
@@ -94,7 +97,7 @@ const PIPEFAIL = /^set\s+([-+])[A-Za-z]*o\s+pipefail\b/;
 // Alternating [segment, separator, segment, ...] of the quote-stripped command.
 function split(command) {
   const flat = stripQuotes(command).replace(PS_RESULT_CHECK, (t) => (RESETS_EXIT.test(t) ? t : '')).replace(/[\s;]+$/, '');
-  return flat.split(SEPARATOR).map((s, i) => (i % 2 ? s.replace('\r', '') : stripRunner(stripEnv(s.trim()))));
+  return flat.split(SEPARATOR).map((s, i) => (i % 2 ? s.replace('\r', '') : stripRtk(stripRunner(stripRtk(stripEnv(s.trim()))))));
 }
 
 const segments = (command) => split(command).filter((_, i) => i % 2 === 0);

@@ -74,7 +74,7 @@ A shell command counts when it starts a built-in test runner:
 - a test task of `turbo` (`turbo run test`), `nx` (`nx test app`, `nx run app:test`, `nx run-many -t lint,test`), `deno task`, `mise run` or `task`. A test task is `test` or a name like `test:unit`
 - `pytest`, `python -m pytest`, `python -m unittest`, also through `py` or `py -3`
 - `node --test`, `go test`, `cargo test`, `cargo nextest`, `dotnet test`, `deno test`
-- `mvn`, `./mvnw`, `gradle` or `./gradlew` (or `.\mvnw`, `.\gradlew`) with `test`, `verify` or `check`, after flags or `clean`, as a task path such as `:app:test`, or as a variant task such as `testDebugUnitTest`
+- `mvn`, `./mvnw`, `gradle` or `./gradlew` (or `.\mvnw`, `.\gradlew`, `gradlew`) with `test`, `verify` or `check`, after flags or `clean`, as a task path such as `:app:test`, or as a variant task such as `testDebugUnitTest`
 - `make test`, `make check`, `rspec`, `phpunit` and `pest` (also from `vendor/bin`), `rake test`, `rails test` (also through `bundle exec`), `mix test`
 - `swift test`, `flutter test`, `dart test`, `sbt test`, `zig build test`, `ctest`, `php artisan test`, `composer test`, `just test`
 - `tox`, `nox`, `hatch test`, `rye test`, `uvx pytest` (also with `--with`, `--from` or `--python`), `python manage.py test`
@@ -82,7 +82,7 @@ A shell command counts when it starts a built-in test runner:
 
 Forms that run no tests don't count: `-DskipTests`, `-Dmaven.test.skip`, `gradle --dry-run`, `-m` or `-x test`, `tox --notest`, `tox -l`, `nox --list`, a `tox -e` or `nox -s` session whose name doesn't start with `py` or `test`, `ctest -N` and `swift test --list-tests`. In `npm`, `pnpm`, `yarn` and `bun`, only `--prefix`, `--workspace`, `--dir`, `--filter`, `--cwd`, `-w`, `-C` and `-F` take a separate value, so `npm --prefix test install` is not a test.
 
-A leading `uv run`, `poetry run`, `pipenv run`, `hatch run`, `pdm run`, `pixi run` or `conda run` (with `-n env`) is skipped, so `uv run pytest` counts. `hatch run test` doesn't count: without a script named `test` it runs the shell's own `test`, which can exit 0 without running anything. On Codex, a `bash -lc "..."`, `sh -c`, `zsh -lc` or `pwsh -Command` wrapper is unwrapped first. You can add your own patterns in the config.
+A leading `uv run`, `poetry run`, `pipenv run`, `hatch run`, `pdm run`, `pixi run` or `conda run` (with `-n env`) is skipped, so `uv run pytest` counts. So is an `rtk` prefix (`rtk pytest`, `rtk go test`, `rtk -v test npm test`, also after `uv run`) and the edit it wraps (`rtk git checkout -- a.js`): the rtk output filter passes on the wrapped command's exit code. `hatch run test` doesn't count: without a script named `test` it runs the shell's own `test`, which can exit 0 without running anything. On Codex, a `bash -lc "..."`, `sh -c`, `zsh -lc` or `pwsh -Command` wrapper is unwrapped first. You can add your own patterns in the config.
 
 The exit code the agent sees has to be the test's own. So every command after the first test command must be joined with `&&`:
 

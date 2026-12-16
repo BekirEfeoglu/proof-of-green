@@ -7,6 +7,15 @@ const cases = (list) => {
   for (const [command, want] of list) assert.deepEqual(shellEditPaths(command), want, command);
 };
 
+test('an rtk prefix is skipped, so a rewritten git checkout still counts', () => {
+  cases([
+    ['rtk git checkout -- a.js', ['a.js']],
+    ['rtk -v git restore src/b.ts', ['src/b.ts']],
+    ['rtk bypass git rm c.py', ['c.py']],
+    ['rtk git status', []],
+  ]);
+});
+
 test('> and >> redirections name the file they write', () => {
   cases([
     ['echo x > a.js', ['a.js']],

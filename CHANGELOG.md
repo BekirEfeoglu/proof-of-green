@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- An `rtk` prefix is skipped, as `uv run` is: `rtk pytest`, `rtk go test ./...`, `uv run rtk pytest`, `rtk -v test npm test`, and edits such as `rtk git checkout -- a.js`. The rtk hook rewrites commands this way, and before, the gate blocked after these tests ran and missed these edits.
+- `gradlew` without `./` counts like `./gradlew`.
+
 ## 0.7.0 (2026-11-01)
 
 - `git checkout` and `git restore` count as edits of the paths they name: `git checkout -- a.js`, `git checkout HEAD~1 -- src/`, `git restore .`, also with `git -C dir`. `git restore --staged` alone, `git checkout -b` and `git switch` don't count.

@@ -63,6 +63,18 @@ test('recognizes common runner wrappers', () => {
   for (const c of ['uv run python app.py', 'npm install', 'pnpm build', 'hatch run test', 'npm tag'])
     assert.equal(isTestCommand(c), false, c);
 });
+// The rtk hook rewrites test commands into these forms; rtk passes on the wrapped command's exit code.
+test('an rtk prefix is skipped, so the wrapped test counts', () => {
+  for (const c of ['rtk pytest -q tests', 'rtk go test ./...', 'rtk cargo test', 'rtk npm run test:unit', 'rtk bun test',
+    'rtk vitest', 'rtk jest', 'rtk playwright test', 'rtk mvn test', 'rtk gradlew test', 'rtk rspec', 'rtk rake test',
+    'rtk deno test', 'rtk make test', 'uv run rtk pytest', 'CI=1 rtk pytest', 'cd api && rtk pytest -q',
+    'rtk -v pytest', 'rtk bypass python -m pytest tests', 'rtk test npm test', 'rtk err cargo test', 'rtk summary go test'])
+    assert.equal(isTestCommand(c), true, c);
+  for (const c of ['rtk git status', 'rtk npm install', 'rtk test npm install', 'rtk gain', 'rtk ls',
+    'rtk gradlew test -x test', 'rtk pytest; echo done'])
+    assert.equal(isTestCommand(c), false, c);
+  assert.equal(isMaskedTest('rtk pytest | tail -5'), true);
+});
 test("recognizes Node's built-in test runner", () => {
   for (const c of ['node --test', 'node --test test/', 'node --test test/cli.test.cjs', 'node --test --test-reporter=spec'])
     assert.equal(isTestCommand(c), true, c);
