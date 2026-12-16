@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-16)
 
 - An `rtk` prefix is skipped, as `uv run` is: `rtk pytest`, `rtk go test ./...`, `uv run rtk pytest`, `rtk -v test npm test`, and edits such as `rtk git checkout -- a.js`. The rtk hook rewrites commands this way, and before, the gate blocked after these tests ran and missed these edits.
 - `gradlew` without `./` counts like `./gradlew`.
